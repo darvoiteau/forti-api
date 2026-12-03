@@ -5,6 +5,7 @@ pub struct Addr {
     token: String,
     url: String,
     endpoint: String,
+    full_url: String,
 }
 
 //Faire un trait pour chaque type d'objet! ADDR, service, ...
@@ -34,6 +35,7 @@ impl Addr{
             token: token,
             url: url,
             endpoint: String::new(),
+            full_url: String::new(),
         }
     }
 }
