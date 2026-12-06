@@ -51,6 +51,56 @@ pub trait ModelObj{
              let json = ModelObj::serialize(&data)?;
              */
         }
-    fn serialize() -> Vec<String>;
-    fn read_obj() -> Vec<String>;
+
+    fn serialize(objects: &JsonObjects) -> String {
+        let array: Vec<serde_json::Value> = objects
+            .iter()
+            .map(|pairs| {
+                let map: serde_json::Map<String, serde_json::Value> = pairs
+                    .iter()
+                    .cloned()
+                    .collect();
+                serde_json::Value::Object(map)
+            })
+            .collect();
+
+        serde_json::to_string(&serde_json::Value::Array(array)).unwrap_or_default()
+    }
+
+    //A modifier par les champs définis de chaque objet en guise d'attribut, plus besoin de l'objet type JSON
+    //Utiliser les vecteurs d'attribut "name" de chaque objet au lieu de l'objet JsonObjects
+    fn read_obj(obj_name: Vec<String>, objects: &JsonObjects){
+        for elem in objects{
+            let has_all_keys = obj_name
+                        .iter()
+                        .all(|target_key| elem.iter().any(|(k, _)| k == target_key));
+
+                    if has_all_keys {
+                        println!("{:?}", elem);
+                    }
+                    else{
+                        println!("The object does not found in the API response");
+                    }
+        }
+    }
+
+    //A modifier par les champs définis de chaque objet en guise d'attribut, plus besoin de l'objet type JSON
+    //Utiliser les vecteurs d'attribut "name" de chaque objet au lieu de l'objet JsonObjects
+    fn obj_exist(obj_name: Vec<String>, objects: &JsonObjects) -> bool{
+        let mut is_exist: bool = false;
+        for elem in objects{
+            let has_all_keys = obj_name
+                        .iter()
+                        .all(|target_key| elem.iter().any(|(k, _)| k == target_key));
+
+                    if has_all_keys {
+                        is_exist = true;
+                    }
+                    else{
+                        is_exist = false;
+                    }
+        }
+        is_exist
+    }
+
 }
