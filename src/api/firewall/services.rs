@@ -8,6 +8,7 @@ struct Svc{
     full_url: String,
     api_obj_type: String,
     is_ipv6: bool,
+    vd: String,
 }
 
 impl ApiObj for Svc{
@@ -35,6 +36,10 @@ impl ApiObj for Svc{
         &self.is_ipv6
     }
 
+    fn get_vd(&self) -> &String{
+        &self.vd
+    }
+
     fn set_full_url(&mut self, url: String){
         self.full_url = url;
     }
@@ -50,6 +55,7 @@ impl Svc{
             full_url: String::new(),
             api_obj_type: String::from("svcGrp"),
             is_ipv6: is_ipv6,
+            vd: String::new(),
         }
     }
 }
@@ -64,6 +70,7 @@ struct SvcGrp{
     full_url: String,
     api_obj_type: String,
     is_ipv6: bool,
+    vd: String,
 }
 
 impl ApiObj for SvcGrp{
@@ -91,6 +98,10 @@ impl ApiObj for SvcGrp{
         &self.is_ipv6
     }
 
+    fn get_vd(&self) -> &String{
+        &self.vd
+    }
+
     fn set_full_url(&mut self, url: String){
         self.full_url = url;
     }
@@ -106,6 +117,7 @@ impl SvcGrp{
             full_url: String::new(),
             api_obj_type: String::from("svcGrp"),
             is_ipv6: is_ipv6,
+            vd: String::new(),
         }
     }
 }

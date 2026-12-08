@@ -8,6 +8,7 @@ pub struct Policy {
     full_url: String,
     is_ipv6: bool,
     api_obj_type: String,
+    vd: String,
 }
 
 impl ApiObj for Policy {
@@ -35,6 +36,10 @@ impl ApiObj for Policy {
         &self.is_ipv6
     }
 
+    fn get_vd(&self) -> &String{
+        &self.vd
+    }
+
     fn set_full_url(&mut self, url: String){
         self.full_url = url;
     }
@@ -51,6 +56,7 @@ impl Policy{
             full_url: String::new(),
             api_obj_type: String::from("policy"),
             is_ipv6: is_ipv6,
+            vd: String::new(),
         }
     }
 }

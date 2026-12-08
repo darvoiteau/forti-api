@@ -8,6 +8,7 @@ pub struct Addr {
     full_url: String,
     is_ipv6: bool,
     api_obj_type: String,
+    vd: String,
 }
 
 //Faire un trait pour chaque type d'objet! ADDR, service, ...
@@ -40,6 +41,10 @@ impl ApiObj for Addr{
         &self.is_ipv6
     }
 
+    fn get_vd(&self) -> &String{
+        &self.vd
+    }
+
     fn set_full_url(&mut self, url: String){
         self.full_url = url;
     }
@@ -57,6 +62,7 @@ impl Addr{
             full_url: String::new(),
             is_ipv6: is_ipv6,
             api_obj_type: String::from("addr"),
+            vd: String::new(),
         }
     }
 }
@@ -71,6 +77,7 @@ pub struct AddrGrp{
     full_url: String,
     is_ipv6: bool,
     api_obj_type: String,
+    vd: String,
 }
 
 impl ApiObj for AddrGrp{
@@ -98,6 +105,10 @@ impl ApiObj for AddrGrp{
         &self.is_ipv6
     }
 
+    fn get_vd(&self) -> &String{
+        &self.vd
+    }
+
     fn set_full_url(&mut self, url: String){
         self.full_url = url;
     }
@@ -113,6 +124,7 @@ impl AddrGrp{
             full_url: String::new(),
             is_ipv6: is_ipv6,
             api_obj_type: String::from("addrGrp"),
+            vd: String::new(),
         }
     }
 }

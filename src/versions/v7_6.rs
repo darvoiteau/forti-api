@@ -16,11 +16,11 @@ impl FortiOSVer for v7_6_endpoint{
     }
 
     fn get_addr6_endpoint(&self) -> String {
-        format!("/api/v2/cmdb/firewall/address")
+        format!("/api/v2/cmdb/firewall/address6")
     }
 
     fn get_addrgrp6_endpoint(&self) -> String {
-        format!("/api/v2/cmdb/firewall/addrgrp")
+        format!("/api/v2/cmdb/firewall/addrgrp6")
     }
 
     fn get_svc_endpoint(&self) -> String {

@@ -1,6 +1,8 @@
 use serde_json::{Value, Error};
 
 pub mod address;
+pub mod services;
+pub mod policy;
 
 pub type JsonObject = Vec<(String, serde_json::Value)>;
 pub type JsonObjects = Vec<JsonObject>;

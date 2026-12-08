@@ -12,8 +12,9 @@ pub trait ApiObj {
     fn get_full_url(&self) -> &String;
     fn get_api_obj_type(&self) -> &String;
     fn get_is_ipv6(&self) -> &bool;
+    fn get_vd(&self) -> &String;
     fn set_full_url(&mut self, url: String);
-    fn build_full_url(&mut self, obj_id_name: String){
+    fn build_full_url(&mut self){
 
         if self.get_version() == "v7.4"{
             let firmware_7_4 = v7_4::v7_4_endpoint::new();
@@ -84,14 +85,19 @@ pub trait ApiObj {
         }
         let mut full_url = self.get_url().to_owned() + self.get_endpoint();
 
-            if obj_id_name != "undefined" {
+            if self.get_api_obj_type() != "undefined" {
                 full_url += "/";
-                full_url += &obj_id_name;
+                full_url += self.get_api_obj_type();
+            }
+
+            if self.get_vd() != "none"{
+                full_url += "?vd=";
+                full_url += self.get_vd();
             }
 
             self.set_full_url(full_url);
     }
-    fn api_request(&mut self){
+    fn api_request(&mut self) -> &str{
         let mut api_response = Vec::new();
         let mut api_request = Easy::new();
 
@@ -111,7 +117,9 @@ pub trait ApiObj {
         transfer.perform().unwrap();
         drop(transfer);
 
-        let body = String::from_utf8_lossy(&api_response);
+        let body = String::from_utf8_lossy(&api_response).into_owned();
+
+        Box::leak(body.into_boxed_str())
 
     }
 
