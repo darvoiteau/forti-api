@@ -4,7 +4,7 @@ pub fn get_token() -> String{
 
 pub fn build_base_url(forti_ip: String, forti_port: u16) -> String{
 
-    let base_url = "https://".to_string() + forti_ip.as_str() + forti_port.to_string().as_str();
+    let base_url = "https://".to_string() + forti_ip.as_str() + ":" + forti_port.to_string().as_str();
 
     base_url
 

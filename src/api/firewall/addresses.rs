@@ -8,6 +8,7 @@ pub struct Addr {
     full_url: String,
     is_ipv6: bool,
     api_obj_type: String,
+    api_obj_name: String,
     vd: String,
 }
 
@@ -37,6 +38,10 @@ impl ApiObj for Addr{
         &self.api_obj_type
     }
 
+    fn get_api_obj_name(&self) -> &String {
+        &self.api_obj_name
+    }
+
     fn get_is_ipv6(&self) -> &bool {
         &self.is_ipv6
     }
@@ -53,7 +58,7 @@ impl ApiObj for Addr{
 
 
 impl Addr{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -62,6 +67,7 @@ impl Addr{
             full_url: String::new(),
             is_ipv6: is_ipv6,
             api_obj_type: String::from("addr"),
+            api_obj_name: api_obj_name,
             vd: String::new(),
         }
     }
@@ -77,6 +83,7 @@ pub struct AddrGrp{
     full_url: String,
     is_ipv6: bool,
     api_obj_type: String,
+    api_obj_name: String,
     vd: String,
 }
 
@@ -101,6 +108,10 @@ impl ApiObj for AddrGrp{
         &self.api_obj_type
     }
 
+    fn get_api_obj_name(&self) -> &String {
+        &self.api_obj_name
+    }
+
     fn get_is_ipv6(&self) -> &bool {
         &self.is_ipv6
     }
@@ -115,7 +126,7 @@ impl ApiObj for AddrGrp{
 }
 
 impl AddrGrp{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -124,6 +135,7 @@ impl AddrGrp{
             full_url: String::new(),
             is_ipv6: is_ipv6,
             api_obj_type: String::from("addrGrp"),
+            api_obj_name: api_obj_name,
             vd: String::new(),
         }
     }

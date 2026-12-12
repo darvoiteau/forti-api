@@ -8,6 +8,7 @@ pub struct Policy {
     full_url: String,
     is_ipv6: bool,
     api_obj_type: String,
+    api_obj_name: String,
     vd: String,
 }
 
@@ -32,6 +33,10 @@ impl ApiObj for Policy {
         &self.api_obj_type
     }
 
+    fn get_api_obj_name(&self) -> &String {
+        &self.api_obj_name
+    }
+
     fn get_is_ipv6(&self) -> &bool {
         &self.is_ipv6
     }
@@ -47,7 +52,7 @@ impl ApiObj for Policy {
 
 
 impl Policy{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -56,6 +61,7 @@ impl Policy{
             full_url: String::new(),
             api_obj_type: String::from("policy"),
             is_ipv6: is_ipv6,
+            api_obj_name: api_obj_name,
             vd: String::new(),
         }
     }

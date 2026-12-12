@@ -9,53 +9,53 @@ pub type JsonObjects = Vec<JsonObject>;
 
 
 pub trait ModelObj{
-    fn deserialize(json: &str) -> Result<JsonObjects, serde_json::Error> {
-            let value: serde_json::Value = serde_json::from_str(json)?;
 
-            let objects = match value {
-                serde_json::Value::Array(items) => items,
+    fn get_deserialzed_obj(&self) -> &JsonObjects;
+    fn set_desezialzed_obj(&mut self) -> &mut JsonObjects;
+    fn set_model_attribute(&mut self);
+    fn deserialize(&mut self, json: &str) -> Result<(), serde_json::Error> {
+        let value: serde_json::Value = serde_json::from_str(json)?;
 
-                serde_json::Value::Object(mut map) => {
-                    // Réponse FortiGate contenant une liste dans "results"
-                    if let Some(results) = map.remove("results") {
-                        match results {
-                            serde_json::Value::Array(items) => items,
-                            serde_json::Value::Object(_) => vec![results],
-                            _ => vec![],
-                        }
-                    } else {
-                        // Réponse contenant un seul objet
-                        vec![serde_json::Value::Object(map)]
+        let objects = match value {
+            serde_json::Value::Array(items) => items,
+
+            serde_json::Value::Object(mut map) => {
+                // Réponse FortiGate contenant une liste dans "results"
+                if let Some(results) = map.remove("results") {
+                    match results {
+                        serde_json::Value::Array(items) => items,
+                        serde_json::Value::Object(_) => vec![results],
+                        _ => vec![],
                     }
+                } else {
+                    // Réponse contenant un seul objet
+                    vec![serde_json::Value::Object(map)]
                 }
+            }
 
-                _ => vec![],
-            };
-
-            Ok(objects
-                .into_iter()
-                .filter_map(|object| {
-                    object.as_object().map(|map| {
-                        map.iter()
-                            .map(|(key, value)| (key.clone(), value.clone()))
-                            .collect()
-                    })
+            _ => vec![],
+        };
+        println!("Nombre d'objets reçus : {}", objects.len());
+        *self.set_desezialzed_obj() = objects
+            .into_iter()
+            .filter_map(|object| {
+                object.as_object().map(|map| {
+                    map.iter()
+                        .map(|(key, value)| (key.clone(), value.clone()))
+                        .collect()
                 })
-                .collect())
+            })
+            .collect();
 
-            /*usage
-             * let data = ModelObj::deserialize(json)?;
+            println!("Nombre d'objets désérialisés : {}", self.set_desezialzed_obj().len());
+        //Call this method to fill attribute depending of the model (addr, service, policy, ...) after the deserialization
+        self.set_model_attribute();
 
-             let name = &data["name"];
+        Ok(())
+    }
 
-             println!("Nom : {}", name);
-
-             let json = ModelObj::serialize(&data)?;
-             */
-        }
-
-    fn serialize(objects: &JsonObjects) -> String {
-        let array: Vec<serde_json::Value> = objects
+    fn serialize(&self) -> String {
+        let array: Vec<serde_json::Value> = self.get_deserialzed_obj()
             .iter()
             .map(|pairs| {
                 let map: serde_json::Map<String, serde_json::Value> = pairs
@@ -71,7 +71,7 @@ pub trait ModelObj{
 
     //A modifier par les champs définis de chaque objet en guise d'attribut, plus besoin de l'objet type JSON
     //Utiliser les vecteurs d'attribut "name" de chaque objet au lieu de l'objet JsonObjects
-    fn read_obj(obj_name: Vec<String>, objects: &JsonObjects){
+    fn read_obj(&self, obj_name: Vec<String>, objects: &JsonObjects){
         for elem in objects{
             let has_all_keys = obj_name
                         .iter()
@@ -88,7 +88,7 @@ pub trait ModelObj{
 
     //A modifier par les champs définis de chaque objet en guise d'attribut, plus besoin de l'objet type JSON
     //Utiliser les vecteurs d'attribut "name" de chaque objet au lieu de l'objet JsonObjects
-    fn obj_exist(obj_name: Vec<String>, objects: &JsonObjects) -> bool{
+    fn obj_exist(&self, obj_name: Vec<String>, objects: &JsonObjects) -> bool{
         let mut is_exist: bool = false;
         for elem in objects{
             let has_all_keys = obj_name
@@ -104,5 +104,24 @@ pub trait ModelObj{
         }
         is_exist
     }
+
+    fn read_fields(&self, field_names: &[&str], objects: &JsonObjects) -> Vec<Vec<serde_json::Value>> {
+        objects
+            .iter()
+            .map(|object| {
+                field_names
+                    .iter()
+                    .map(|field| {
+                        object
+                            .iter()
+                            .find(|(key, _)| key == field)
+                            .map(|(_, value)| value.clone())
+                            .unwrap_or(serde_json::Value::Null)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
 
 }

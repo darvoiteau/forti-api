@@ -3,10 +3,11 @@ use crate::models::ModelObj;
 pub type JsonObject = Vec<(String, serde_json::Value)>;
 pub type JsonObjects = Vec<JsonObject>;
 
+#[derive(Clone)]
 pub struct ModelPolicy{
     deserialzed_obj: JsonObjects,
-    policy_id: u16,
-    policy_name: Vec<String>,
+    id: Vec<u16>,
+    name: Vec<String>,
     uuid: Vec<String>,
     src_itf: Vec<String>,
     dst_itf: Vec<String>,
@@ -21,23 +22,105 @@ pub struct ModelPolicy{
     auto_asic_offload: Vec<String>,
     logtraffic: Vec<String>,
     nat: Vec<String>,
-    tcp_mss_receiver: u16,
-    tcp_mss_sender: u16,
+    tcp_mss_receiver: Vec<u16>,
+    tcp_mss_sender: Vec<u16>,
 
 }
 
 impl ModelObj for ModelPolicy{
+    fn get_deserialzed_obj(&self) -> &JsonObjects {
+        &self.deserialzed_obj
+    }
 
+    fn set_desezialzed_obj(&mut self) -> &mut JsonObjects {
+        &mut self.deserialzed_obj
+    }
+
+    fn set_model_attribute(&mut self) {
+        let fields = &self.read_fields(&["policyid", "name", "uuid", "srcintf", "dstintf", "action", "srcaddr", "srcaddr6", "dstaddr", "dstaddr6", "service", "policy-expiry", "policy-expiry-date-utc", "auto-asic-offload", "logtraffic", "nat", "tcp-mss-receiver", "tcp-mss-sender"],&self.deserialzed_obj,);
+
+                for elem in fields {
+                    println!("Champ reçu : {:?}", elem[0]);
+                    println!("Valeur convertie : {:?}", elem[0].as_str());
+                    self.id.push(elem[0].as_u64().expect("invalid firewall policy id") as u16);
+
+                    self.name.push(
+                        elem[1].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.uuid.push(
+                        elem[2].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.src_itf.push(
+                        elem[3].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.dst_itf.push(
+                        elem[4].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.action.push(
+                        elem[5].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.src_addr.push(
+                        elem[6].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.src_addr6.push(
+                        elem[7].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.dst_addr.push(
+                        elem[8].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.dst_addr6.push(
+                        elem[9].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.dst_service.push(
+                        elem[10].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.policy_expiry.push(
+                        elem[11].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.policy_expiry_date_utc.push(
+                        elem[12].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.auto_asic_offload.push(
+                        elem[13].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.logtraffic.push(
+                        elem[14].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.nat.push(
+                        elem[15].as_str().unwrap_or("").to_string()
+                    );
+
+                    self.tcp_mss_receiver.push(elem[16].as_u64().expect("tcp mss receiver value in the firewall policy") as u16);
+
+                    self.tcp_mss_sender.push(elem[17].as_u64().expect("tcp mss sender value in the firewall policy") as u16);
+
+                }
+
+    }
 }
 
 impl ModelPolicy{
 
-    pub fn get_policy_id(&self) -> &u16{
-        &self.policy_id
+    pub fn get_id(&self) -> &Vec<u16>{
+        &self.id
     }
 
-    pub fn get_policy_name(&self) -> &Vec<String>{
-        &self.policy_name
+    pub fn get_name(&self) -> &Vec<String>{
+        &self.name
     }
 
     pub fn get_uuid(&self) -> &Vec<String>{
@@ -96,91 +179,91 @@ impl ModelPolicy{
         &self.nat
     }
 
-    pub fn get_tcp_mss_receiver(&self) -> &u16{
+    pub fn get_tcp_mss_receiver(&self) -> &Vec<u16>{
         &self.tcp_mss_receiver
     }
 
-    pub fn get_tcp_mss_sender(&self) -> &u16{
+    pub fn get_tcp_mss_sender(&self) -> &Vec<u16>{
         &self.tcp_mss_sender
     }
 
-    pub fn set_policy_id(&mut self) -> &mut u16{
-        &mut self.policy_id
+    pub fn set_id(&mut self) -> &mut Vec<u16>{
+        &mut self.id
     }
 
-    pub fn set_policy_name(&mut self) -> &mut Vec<String>{
-        &mut self.policy_name
+    pub fn set_name(&mut self, name: Vec<String>){
+        self.name = name;
     }
 
-    pub fn set_uuid(&mut self) -> &mut Vec<String>{
-        &mut self.uuid
+    pub fn set_uuid(&mut self, uuid: Vec<String>){
+        self.uuid = uuid;
     }
 
-    pub fn set_src_itf(&mut self) -> &mut Vec<String>{
-        &mut self.src_itf
+    pub fn set_src_itf(&mut self, src_itf: Vec<String>){
+        self.src_itf = src_itf;
     }
 
-    pub fn set_dst_itf(&mut self) -> &mut Vec<String>{
-        &mut self.dst_itf
+    pub fn set_dst_itf(&mut self, dst_itf: Vec<String>){
+        self.dst_itf = dst_itf;
     }
 
-    pub fn set_action(&mut self) -> &mut Vec<String>{
-        &mut self.action
+    pub fn set_action(&mut self, action: Vec<String>){
+        self.action = action;
     }
 
-    pub fn set_src_addr(&mut self) -> &mut Vec<String>{
-        &mut self.src_addr
+    pub fn set_src_addr(&mut self, src_addr: Vec<String>){
+        self.src_addr = src_addr;
     }
 
-    pub fn set_src_addr6(&mut self) -> &mut Vec<String>{
-        &mut self.src_addr6
+    pub fn set_src_addr6(&mut self, src_addr6: Vec<String>){
+        self.src_addr6 = src_addr6;
     }
 
-    pub fn set_dst_addr(&mut self) -> &mut Vec<String>{
-        &mut self.dst_addr
+    pub fn set_dst_addr(&mut self, dst_addr: Vec<String>){
+        self.dst_addr = dst_addr;
     }
 
-    pub fn set_dst_addr6(&mut self) -> &mut Vec<String>{
-        &mut self.dst_addr6
+    pub fn set_dst_addr6(&mut self, dst_addr6: Vec<String>){
+        self.dst_addr6 = dst_addr6;
     }
 
-    pub fn set_dst_service(&mut self) -> &mut Vec<String>{
-        &mut self.dst_service
+    pub fn set_dst_service(&mut self, dst_service: Vec<String>){
+        self.dst_service = dst_service;
     }
 
-    pub fn set_policy_expiry(&mut self) -> &mut Vec<String>{
-        &mut self.policy_expiry
+    pub fn set_policy_expiry(&mut self, policy_expiry: Vec<String>){
+        self.policy_expiry = policy_expiry;
     }
 
-    pub fn set_policy_expiry_date_utc(&mut self) -> &mut Vec<String>{
-        &mut self.policy_expiry_date_utc
+    pub fn set_policy_expiry_date_utc(&mut self, policy_expiry_date_utc: Vec<String>){
+        self.policy_expiry_date_utc = policy_expiry_date_utc;
     }
 
-    pub fn set_auto_asic_offload(&mut self) -> &mut Vec<String>{
-        &mut self.auto_asic_offload
+    pub fn set_auto_asic_offload(&mut self, auto_asic_offload: Vec<String>){
+        self.auto_asic_offload = auto_asic_offload;
     }
 
-    pub fn set_logtraffic(&mut self) -> &mut Vec<String>{
-        &mut self.logtraffic
+    pub fn set_logtraffic(&mut self, logtraffic: Vec<String>){
+        self.logtraffic = logtraffic;
     }
 
-    pub fn set_nat(&mut self) -> &mut Vec<String>{
-        &mut self.nat
+    pub fn set_nat(&mut self, nat: Vec<String>){
+        self.nat = nat;
     }
 
-    pub fn set_tcp_mss_receiver(&mut self) -> &mut u16{
-        &mut self.tcp_mss_receiver
+    pub fn set_tcp_mss_receiver(&mut self, tcp_mss_receiver: Vec<u16>){
+        self.tcp_mss_receiver = tcp_mss_receiver;
     }
 
-    pub fn set_tcp_mss_sender(&mut self) -> &mut u16{
-        &mut self.tcp_mss_sender
+    pub fn set_tcp_mss_sender(&mut self, tcp_mss_sender: Vec<u16>){
+        self.tcp_mss_sender = tcp_mss_sender;
     }
 
-    pub fn new(obj: JsonObjects) -> Self{
+    pub fn new() -> Self{
      Self {
-         deserialzed_obj: obj,
-         policy_id: 0,
-         policy_name : Vec::new(),
+         deserialzed_obj: JsonObjects::new(),
+         id: Vec::new(),
+         name : Vec::new(),
          uuid: Vec::new(),
          src_itf: Vec::new(),
          dst_itf: Vec::new(),
@@ -195,8 +278,8 @@ impl ModelPolicy{
          auto_asic_offload: Vec::new(),
          logtraffic: Vec::new(),
          nat: Vec::new(),
-         tcp_mss_receiver: 0,
-         tcp_mss_sender: 0,
+         tcp_mss_receiver: Vec::new(),
+         tcp_mss_sender: Vec::new(),
      }
     }
 }
