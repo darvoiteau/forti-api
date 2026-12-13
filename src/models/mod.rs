@@ -54,19 +54,23 @@ pub trait ModelObj{
         Ok(())
     }
 
-    fn serialize(&self) -> String {
-        let array: Vec<serde_json::Value> = self.get_deserialzed_obj()
-            .iter()
-            .map(|pairs| {
-                let map: serde_json::Map<String, serde_json::Value> = pairs
-                    .iter()
-                    .cloned()
-                    .collect();
-                serde_json::Value::Object(map)
-            })
-            .collect();
+    fn serialize(&self, field_names: &[&str], field_values: &[&Vec<String>]) -> String {
+        let mut objects = Vec::new();
+        let object_count = field_values.first().map_or(0, |values| values.len());
 
-        serde_json::to_string(&serde_json::Value::Array(array)).unwrap_or_default()
+        for i in 0..object_count {
+            let mut object = serde_json::Map::new();
+
+            for (field, values) in field_names.iter().zip(field_values.iter()) {
+                if let Some(value) = values.get(i) {
+                    object.insert(field.to_string(), serde_json::json!(value));
+                }
+            }
+
+            objects.push(serde_json::Value::Object(object));
+        }
+
+        serde_json::to_string(&serde_json::Value::Array(objects)).unwrap_or_default()
     }
 
     //A modifier par les champs définis de chaque objet en guise d'attribut, plus besoin de l'objet type JSON

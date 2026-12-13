@@ -2,7 +2,7 @@ use curl::easy::{Easy, List};
 use std::io::Read;
 
 use crate::config;
-use crate::versions::{self, FortiOSVer, v7_4, v7_6};
+use crate::versions::{FortiOSVer, v7_4, v7_6};
 pub mod firewall;
 
 pub trait ApiObj {
@@ -86,6 +86,7 @@ pub trait ApiObj {
             std::process::exit(1);
         }
         let mut full_url = self.get_url().to_owned() + self.get_endpoint();
+        println!("avant formattage url full {}", self.get_endpoint());
 
             if self.get_api_obj_name() != "undefined" {
                 full_url += "/";
@@ -93,7 +94,7 @@ pub trait ApiObj {
             }
 
             if self.get_vd() != "none"{
-                full_url += "?vd=";
+                full_url += "?vdom=";
                 full_url += self.get_vd();
             }
 
@@ -132,6 +133,8 @@ pub trait ApiObj {
         let mut api_request = Easy::new();
         let mut data_serialized = data_serialized.as_bytes();
 
+        println!("passe par api send!");
+
         api_request.url(self.get_full_url().as_str()).unwrap();
         api_request.post(true).unwrap();
         api_request.post_field_size(data_serialized.len() as u64).unwrap();
@@ -147,13 +150,14 @@ pub trait ApiObj {
         transfer.read_function(|buf| {
                 Ok(data_serialized.read(buf).unwrap_or(0))
             }).unwrap();
-        transfer.perform().unwrap();
+
 
         transfer.write_function(|data| {
                 api_response.extend_from_slice(data);
                 Ok(data.len())
             }).unwrap();
 
+         transfer.perform().unwrap();
          drop(transfer);
 
         let body = String::from_utf8_lossy(&api_response).into_owned();

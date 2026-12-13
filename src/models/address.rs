@@ -26,7 +26,7 @@ impl ModelObj for ModelAddr{
     }
 
     fn set_model_attribute(&mut self) {
-        let fields = &self.read_fields(&["name", "uuid", "type", "subnet", "geography", "dynamic", "fqdn", "mac"],&self.deserialzed_obj,);
+        let fields = &self.read_fields(&["name", "uuid", "type", "subnet", "geography", "dynamic", "fqdn", "macaddr"],&self.deserialzed_obj,);
 
                 for elem in fields {
                     self.name.push(
@@ -54,7 +54,12 @@ impl ModelObj for ModelAddr{
                         self.fqdn.push(elem[6].as_str().unwrap_or("").to_string());
                     }
                     else if elem[2] == "mac"{
-                        self.mac.push(elem[7].as_str().unwrap_or("").to_string());
+                        let mac = elem[7]
+                            .get(0)
+                            .and_then(|item| item.get("macaddr"))
+                            .and_then(|value| value.as_str())
+                            .unwrap_or("");
+                        self.mac.push(mac.to_string());
                     }
 
 
@@ -76,9 +81,25 @@ impl ModelAddr{
     pub fn get_kind(&self) -> &Vec<String>{
         &self.kind
     }
-    //A compléter manque les autres types que fqdn
+
+    pub fn get_subnet(&self) -> &Vec<String>{
+        &self.subnet
+    }
+
+    pub fn get_geography(&self) -> &Vec<String>{
+        &self.geography
+    }
+
+    pub fn get_dynamic(&self) -> &Vec<String>{
+        &self.dynamic
+    }
+
     pub fn get_fqdn(&self) -> &Vec<String>{
         &self.fqdn
+    }
+
+    pub fn get_mac(&self) -> &Vec<String>{
+        &self.mac
     }
 
     pub fn set_name(&mut self, name: Vec<String>){
@@ -93,7 +114,25 @@ impl ModelAddr{
         self.kind = kind;
     }
 
+    pub fn set_subnet(&mut self, subnet: Vec<String>){
+        self.subnet = subnet;
+    }
 
+    pub fn set_geography(&mut self, geography: Vec<String>){
+        self.geography = geography;
+    }
+
+    pub fn set_dynamic(&mut self, dynamic: Vec<String>){
+        self.dynamic = dynamic;
+    }
+
+    pub fn set_fqdn(&mut self, fqdn: Vec<String>){
+        self.fqdn = fqdn;
+    }
+
+    pub fn set_mac(&mut self, mac: Vec<String>){
+        self.mac = mac;
+    }
 
     pub fn new() -> Self{
      Self {
@@ -115,7 +154,7 @@ pub struct ModelAddrGrp{
     deserialzed_obj: JsonObjects,
     name: Vec<String>,
     uuid: Vec<String>,
-    member: Vec<String>,
+    member: Vec<Vec<String>>,
 
 
 
@@ -142,9 +181,17 @@ impl ModelObj for ModelAddrGrp{
                         elem[1].as_str().unwrap_or("").to_string()
                     );
 
-                    self.member.push(
-                        elem[2].as_str().unwrap_or("").to_string()
-                    );
+                    let members: Vec<String> = elem[2]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
+
+                    self.member.push(members);
                 }
 
     }
@@ -161,7 +208,7 @@ impl ModelAddrGrp{
         &self.uuid
     }
 
-    pub fn get_member(&self) -> &Vec<String>{
+    pub fn get_member(&self) -> &Vec<Vec<String>>{
         &self.member
     }
 
@@ -173,7 +220,7 @@ impl ModelAddrGrp{
         self.uuid = uuid;
     }
 
-    pub fn set_member(&mut self, member: Vec<String>){
+    pub fn set_member(&mut self, member: Vec<Vec<String>>){
         self.member = member;
     }
 

@@ -52,19 +52,19 @@ impl Client{
 
     pub fn init(&mut self){
         let mut api_request = if &self.obj_type == "addr" {
-                FortiEndpoint::Addr(api::firewall::addresses::Addr::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::Addr(api::firewall::addresses::Addr::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(),self.vd.clone()))
             }
             else if &self.obj_type == "addrGrp" {
-                FortiEndpoint::AddrGrp(api::firewall::addresses::AddrGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::AddrGrp(api::firewall::addresses::AddrGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else if &self.obj_type == "svc" {
-                FortiEndpoint::Svc(api::firewall::services::Svc::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::Svc(api::firewall::services::Svc::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else if &self.obj_type == "svcGrp" {
-                FortiEndpoint::SvcGrp(api::firewall::services::SvcGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::SvcGrp(api::firewall::services::SvcGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else if &self.obj_type == "policy" {
-                FortiEndpoint::Policy(api::firewall::policies::Policy::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::Policy(api::firewall::policies::Policy::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else {
                 return;
@@ -147,19 +147,19 @@ impl Client{
     pub fn api_request(&mut self){
 
         let mut api_request = if &self.obj_type == "addr" {
-                FortiEndpoint::Addr(api::firewall::addresses::Addr::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::Addr(api::firewall::addresses::Addr::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else if &self.obj_type == "addrGrp" {
-                FortiEndpoint::AddrGrp(api::firewall::addresses::AddrGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::AddrGrp(api::firewall::addresses::AddrGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else if &self.obj_type == "svc" {
-                FortiEndpoint::Svc(api::firewall::services::Svc::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::Svc(api::firewall::services::Svc::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else if &self.obj_type == "svcGrp" {
-                FortiEndpoint::SvcGrp(api::firewall::services::SvcGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::SvcGrp(api::firewall::services::SvcGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else if &self.obj_type == "policy" {
-                FortiEndpoint::Policy(api::firewall::policies::Policy::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone()))
+                FortiEndpoint::Policy(api::firewall::policies::Policy::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone()))
             }
             else {
                 return;
@@ -226,31 +226,55 @@ impl Client{
     }
 
 
-    pub fn api_send(&mut self){
+    pub fn api_send(&mut self, field_names: &[&str]){
 
         let mut serialized_data = String::new();
         match self.obj_type.as_str() {
             "addr" => {
-                serialized_data = self.addr.serialize();
-                let mut addr_api = Addr::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_type.clone());
+                if field_names[1] == "kind" {
+                    field_names[1] == "type";
+                }
+                if field_names[2] == "subnet"{
+                    serialized_data = self.addr.serialize(field_names, &[&self.addr.get_name(), &self.addr.get_kind(), &self.addr.get_subnet()]);
+                }
+
+                //A remplir avec la même logique que le if ci-dessus et voir api-poc main.rs pour comprendre d'avantage
+                else if field_names[2] == "geography"{
+
+                }
+                else if field_names[2] == "dynamic"{
+
+                }
+                else if field_names[2] == "fqdn"{
+
+                }
+                else if field_names[2] == "macaddr"{
+
+                }
+
+
+                let mut addr_api = Addr::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
                 addr_api.build_full_url();
+                println!("api url: {}", addr_api.get_full_url());
+                println!("JSON envoyé : {}", serialized_data);
                 let api_return = addr_api.api_send(serialized_data);
+                println!("retour api send {}", api_return);
             }
             "addrGrp" => {
-                serialized_data = self.addrgrp.serialize();
-                let mut addrgrp_api = AddrGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_type.clone());
+                serialized_data = self.addrgrp.serialize(&[&"toto", "tata"], &[&self.addrgrp.get_name()]);
+                let mut addrgrp_api = AddrGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
                 addrgrp_api.build_full_url();
                 let api_return = addrgrp_api.api_send(serialized_data);
             }
             "svc" => {
-                serialized_data = self.svc.serialize();
-                let mut svc_api = Svc::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_type.clone());
+                serialized_data = self.addrgrp.serialize(&[&"toto", "tata"], &[&self.svc.get_name()]);
+                let mut svc_api = Svc::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
                 svc_api.build_full_url();
                 let api_return = svc_api.api_send(serialized_data);
             }
             "svcGrp" => {
-                serialized_data = self.svcgrp.serialize();
-                let mut svcgrp_api = SvcGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_type.clone());
+                serialized_data = self.addrgrp.serialize(&[&"toto", "tata"], &[&self.svcgrp.get_name()]);
+                let mut svcgrp_api = SvcGrp::new(self.version.clone(), config::get_token(), config::build_base_url(self.forti_ip.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
                 svcgrp_api.build_full_url();
                 let api_return = svcgrp_api.api_send(serialized_data);
             }
@@ -293,16 +317,4 @@ impl Client{
 
         }
     }
-}
-
-
-fn test(){
-    let vec_tata : Vec<String> = Vec::new();
-    let vec_tata2 : Vec<String> = Vec::new();
-    let mut fw01 = Client::new("addr".to_string(), "v7.4".to_string(), "VDOM_WAN".to_string(), "fw01.int.dcloud.fr".to_string(), 20443);
-    fw01.init();
-    let toto = fw01.addr.get_name();
-    fw01.addr.set_name(vec_tata);
-    fw01.api_send();
-
 }

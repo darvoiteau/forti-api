@@ -1,4 +1,4 @@
-use crate::{api::ApiObj, versions::{self, FortiOSVer, v7_4, v7_6}};
+use crate::api::ApiObj;
 
 pub struct Policy {
     version: String,
@@ -52,7 +52,7 @@ impl ApiObj for Policy {
 
 
 impl Policy{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String, vd: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -62,7 +62,7 @@ impl Policy{
             api_obj_type: String::from("policy"),
             is_ipv6: is_ipv6,
             api_obj_name: api_obj_name,
-            vd: String::new(),
+            vd: vd,
         }
     }
 }

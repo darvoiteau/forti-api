@@ -1,4 +1,4 @@
-use crate::{api::ApiObj, versions::{self, FortiOSVer, v7_4, v7_6}};
+use crate::api::ApiObj;
 
  pub struct Svc{
     version: String,
@@ -51,7 +51,7 @@ impl ApiObj for Svc{
 }
 
 impl Svc{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String, vd: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -61,7 +61,7 @@ impl Svc{
             api_obj_type: String::from("svc"),
             is_ipv6: is_ipv6,
             api_obj_name: api_obj_name,
-            vd: String::new(),
+            vd: vd,
         }
     }
 }
@@ -119,7 +119,7 @@ impl ApiObj for SvcGrp{
 }
 
 impl SvcGrp{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String, vd: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -129,7 +129,7 @@ impl SvcGrp{
             api_obj_type: String::from("svcGrp"),
             api_obj_name: api_obj_name,
             is_ipv6: is_ipv6,
-            vd: String::new(),
+            vd: vd,
         }
     }
 }

@@ -1,4 +1,4 @@
-use crate::{api::ApiObj, versions::{self, FortiOSVer, v7_4, v7_6}};
+use crate::api::ApiObj;
 
 pub struct Addr {
     version: String,
@@ -58,7 +58,7 @@ impl ApiObj for Addr{
 
 
 impl Addr{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String, vd: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -68,7 +68,7 @@ impl Addr{
             is_ipv6: is_ipv6,
             api_obj_type: String::from("addr"),
             api_obj_name: api_obj_name,
-            vd: String::new(),
+            vd: vd,
         }
     }
 }
@@ -126,7 +126,7 @@ impl ApiObj for AddrGrp{
 }
 
 impl AddrGrp{
-    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String) -> Self {
+    pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String, vd: String) -> Self {
         Self {
             version: version,
             token: token,
@@ -136,7 +136,7 @@ impl AddrGrp{
             is_ipv6: is_ipv6,
             api_obj_type: String::from("addrGrp"),
             api_obj_name: api_obj_name,
-            vd: String::new(),
+            vd: vd,
         }
     }
 }

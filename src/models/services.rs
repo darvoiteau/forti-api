@@ -126,7 +126,7 @@ pub struct ModelSvcGrp{
     deserialzed_obj: JsonObjects,
     name: Vec<String>,
     uuid: Vec<String>,
-    member: Vec<String>,
+    member: Vec<Vec<String>>,
 }
 
 impl ModelObj for ModelSvcGrp{
@@ -150,9 +150,17 @@ impl ModelObj for ModelSvcGrp{
                         elem[1].as_str().unwrap_or("").to_string()
                     );
 
-                    self.member.push(
-                        elem[2].as_str().unwrap_or("").to_string()
-                    );
+                    let members: Vec<String> = elem[2]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
+
+                    self.member.push(members);
                 }
 
     }
@@ -169,7 +177,7 @@ impl ModelSvcGrp{
         &self.uuid
     }
 
-    pub fn get_member(&self) -> &Vec<String>{
+    pub fn get_member(&self) -> &Vec<Vec<String>>{
         &self.member
     }
 
@@ -181,7 +189,7 @@ impl ModelSvcGrp{
         self.uuid = uuid;
     }
 
-    pub fn set_member(&mut self, member: Vec<String>){
+    pub fn set_member(&mut self, member: Vec<Vec<String>>){
         self.member = member;
     }
 
