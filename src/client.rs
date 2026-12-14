@@ -78,7 +78,7 @@ impl Client{
                 FortiEndpoint::Policy(policy) => policy.build_full_url(),
             };
 
-            let mut api_raw_response = match &mut api_request{
+            let api_raw_response = match &mut api_request{
                 FortiEndpoint::Addr(addr) => addr.api_request(),
                 FortiEndpoint::AddrGrp(addrgrp) => addrgrp.api_request(),
                 FortiEndpoint::Svc(svc) => svc.api_request(),

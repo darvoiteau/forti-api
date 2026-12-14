@@ -1,18 +1,33 @@
+/* Mod.rs is a main file of the models folder. It contain the main trait that model objects derive
+ * ModelObj is the name of this main Trait. Objects that derives of this Trait are in this folder (models)
+ * Objects of ModelObj are objects directly used to modelize fortigate firewall objects
+ * It permit to manipulate firewall objects easily for the user without JSON.
+ * The user can manipulate firewall objects directly by the modification of values of pre-defined fields (name, id, type, ...)
+ * and the lib do the rest for the user (data consistance verification, serialize to json before api call, ...)
+ */
+
 use serde_json::{Value, Error};
 
+//Import module/crate of the lib itself
 pub mod address;
 pub mod services;
 pub mod policy;
 
+//Specific data structure type to make more easier the json data manipulation
 pub type JsonObject = Vec<(String, serde_json::Value)>;
 pub type JsonObjects = Vec<JsonObject>;
 
-
+//The main trait
 pub trait ModelObj{
 
-    fn get_deserialzed_obj(&self) -> &JsonObjects;
-    fn set_desezialzed_obj(&mut self) -> &mut JsonObjects;
-    fn set_model_attribute(&mut self);
+    fn get_deserialzed_obj(&self) -> &JsonObjects; //Get the deserialized obj => a Vec that contain one JSON object by index
+    fn set_desezialzed_obj(&mut self) -> &mut JsonObjects; //Modify the deserialized object contained in a attribute
+    fn set_model_attribute(&mut self); //Create the model depending of the firewall object type with the Vec that contain one JSON object by index
+
+    /*Deserialize the received objects from the Fortigate API.
+     * It convert the raw JSON to a Vec that contain one JSON object by index
+     * The type of this Vec is JsonObjects and it will be the deserialzed_obj attribute
+     */
     fn deserialize(&mut self, json: &str) -> Result<(), serde_json::Error> {
         let value: serde_json::Value = serde_json::from_str(json)?;
 
@@ -20,7 +35,7 @@ pub trait ModelObj{
             serde_json::Value::Array(items) => items,
 
             serde_json::Value::Object(mut map) => {
-                // Réponse FortiGate contenant une liste dans "results"
+                // Fortigate response that contain a list in "results"
                 if let Some(results) = map.remove("results") {
                     match results {
                         serde_json::Value::Array(items) => items,
@@ -28,7 +43,7 @@ pub trait ModelObj{
                         _ => vec![],
                     }
                 } else {
-                    // Réponse contenant un seul objet
+                    // Response that contain only one object
                     vec![serde_json::Value::Object(map)]
                 }
             }
@@ -54,6 +69,9 @@ pub trait ModelObj{
         Ok(())
     }
 
+    /*Serialize the received fields name and related values modified by the user to a Raw JSON
+     * This Raw JSON will be ready to be send to the Fortigate API as the body of a POST request
+     */
     fn serialize(&self, field_names: &[&str], field_values: &[&Vec<String>]) -> String {
         let mut objects = Vec::new();
         let object_count = field_values.first().map_or(0, |values| values.len());

@@ -1,22 +1,22 @@
+//Use crate to load the main Trait APiObj in mod.rs file
 use crate::api::ApiObj;
 
+/*Attributes of Addr object, a derivation of APIObj Trait.
+*It cover needed configuration to read/create/modify fortigate addresses objects via API.
+*/
 pub struct Addr {
-    version: String,
-    token: String,
-    url: String,
-    endpoint: String,
-    full_url: String,
-    is_ipv6: bool,
-    api_obj_type: String,
-    api_obj_name: String,
-    vd: String,
+    version: String, //major firmware version to interact with the right api forti version
+    token: String, //The token used fo the api authentification
+    url: String, //the base url of the object. base url: https://<forti-ip/name>+port
+    endpoint: String, //api endpoint configured for this object before api interaction
+    full_url: String, //full url (base url + endpoint api) => full url  to contact the API
+    is_ipv6: bool, //If its true, we request the equivalent objects in IPv6 to the API (ex: address => address6)
+    api_obj_type: String, //the type of object (addr, addrGroup, policy, ...) => It permit to detect the adapted api endpoint
+    api_obj_name: String, //name of the object to request to API. Empty => All objects type defined by "api_obj_name" value will be displayed by the forti APU
+    vd: String, //the VDOM to request
 }
 
-//Faire un trait pour chaque type d'objet! ADDR, service, ...
-//Les méthodes communes pour le trait seront la concaténation avec endpoint URL, la partie curl et peut-être la partie envoi/traitement vers les models
-//Ajouter un bool en attribut pour Addr afin de savoir si c'est de l'IPv6 ou pas et éviter de faire deux objets distinct
-
-
+//Methods of Addr object hertied of the main Trait ApiObj
 impl ApiObj for Addr{
     fn get_url(&self) -> &String {
         &self.url
@@ -56,8 +56,9 @@ impl ApiObj for Addr{
 
 }
 
-
+//Specific methods of Addr, not related to the main Trait APiObj
 impl Addr{
+    //The object constructor
     pub fn new(version: String, token: String, url: String, is_ipv6: bool, api_obj_name: String, vd: String) -> Self {
         Self {
             version: version,
@@ -66,7 +67,7 @@ impl Addr{
             endpoint: String::new(),
             full_url: String::new(),
             is_ipv6: is_ipv6,
-            api_obj_type: String::from("addr"),
+            api_obj_type: String::from("addr"), //Define the type of fortigate object, addr for address fortigate object
             api_obj_name: api_obj_name,
             vd: vd,
         }
@@ -74,7 +75,9 @@ impl Addr{
 }
 
 
-
+/*Attributes of AddrGrp object, a derivation of APIObj Trait. It cover needed configuration to read/create/modify fortigate addresses objects via API.
+*It cover needed configuration to read/create/modify fortigate addresses group objects via API.
+*/
 pub struct AddrGrp{
     version: String,
     token: String,
