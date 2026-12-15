@@ -3,19 +3,27 @@ use crate::models::ModelObj;
 pub type JsonObject = Vec<(String, serde_json::Value)>;
 pub type JsonObjects = Vec<JsonObject>;
 
+/*Attributes of ModelAddr object, a derivation of APIObj Trait.
+*ModelAddr is the firewall object of addresse type modelized to be easier to manipulate for the user
+* Each attribute except the deserialzed_obj are related to json fields for firewall address object type
+* The user can read/modify/create value of theses fields and the lib do the rest to convert it in a JSON
+* readable field by the fortigate api
+*/
+//Permit to clone the object
 #[derive(Clone)]
 pub struct ModelAddr{
-    deserialzed_obj: JsonObjects,
-    name: Vec<String>,
-    uuid: Vec<String>,
-    kind: Vec<String>,
-    subnet: Vec<String>,
-    geography: Vec<String>,
-    dynamic: Vec<String>,
-    fqdn: Vec<String>,
-    mac: Vec<String>,
+    deserialzed_obj: JsonObjects, //the deserialized obj => a Vec that contain one JSON object by index
+    name: Vec<String>, //Name of firewall objects after the modelization process
+    uuid: Vec<String>, //uuid of firewall objects after the modelization process
+    kind: Vec<String>, //type of firewall address objects after the modelization process (type is a rust keyword)
+    subnet: Vec<String>, //the subnet of the address objects if it is an ipmask type after the modelization process
+    geography: Vec<String>, //geo value of the address objects if it is an geography type after the modelization process
+    dynamic: Vec<String>, //dynamic value of the address objects if it is an dynamic type after the modelization process
+    fqdn: Vec<String>, //the fqdn of the address objects if it is an fqdn type after the modelization process
+    mac: Vec<String>, //the mac addr of the address objects if it is an mac type after the modelization process
 }
 
+//Methods herited of the main trait ModelObj
 impl ModelObj for ModelAddr{
     fn get_deserialzed_obj(&self) -> &JsonObjects {
         &self.deserialzed_obj
@@ -26,8 +34,10 @@ impl ModelObj for ModelAddr{
     }
 
     fn set_model_attribute(&mut self) {
+        //Define fields to take in the json fortigate api respnse in param of read_fields method
         let fields = &self.read_fields(&["name", "uuid", "type", "subnet", "geography", "dynamic", "fqdn", "macaddr"],&self.deserialzed_obj,);
 
+                //Push in the object attributes data extracted from the JSON depending of given fields
                 for elem in fields {
                     self.name.push(
                         elem[0].as_str().unwrap_or("").to_string()
@@ -41,6 +51,10 @@ impl ModelObj for ModelAddr{
                         elem[2].as_str().unwrap_or("").to_string()
                     );
 
+                    /*This if block push in the right object attribute the value depending of the address type
+                     * Fortigate have multiple address object type and dependinf of type some fields not exists
+                     * For ex: an fqdn address object not have a subnet field in json but it have fqdn field instead
+                     */
                     if elem[2] == "ipmask"{
                         self.subnet.push(elem[3].as_str().unwrap_or("").to_string());
                     }
@@ -53,6 +67,8 @@ impl ModelObj for ModelAddr{
                     else if elem[2] == "fqdn"{
                         self.fqdn.push(elem[6].as_str().unwrap_or("").to_string());
                     }
+                    //Fortigate api return the mac in a sub-field called "macaddr" => it extract mac from subfield
+                    // The read_field function return the parent field
                     else if elem[2] == "mac"{
                         let mac = elem[7]
                             .get(0)
@@ -68,6 +84,7 @@ impl ModelObj for ModelAddr{
     }
 }
 
+//Specific methods of the object that not depend of the main trait
 impl ModelAddr{
 
     pub fn get_name(&self) -> &Vec<String>{
@@ -134,6 +151,7 @@ impl ModelAddr{
         self.mac = mac;
     }
 
+    //The constructor
     pub fn new() -> Self{
      Self {
          deserialzed_obj: JsonObjects::new(),
@@ -154,7 +172,7 @@ pub struct ModelAddrGrp{
     deserialzed_obj: JsonObjects,
     name: Vec<String>,
     uuid: Vec<String>,
-    member: Vec<Vec<String>>,
+    member: Vec<Vec<String>>, //Member addr Objects contained in this addr group object
 
 
 

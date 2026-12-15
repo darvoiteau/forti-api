@@ -91,8 +91,9 @@ pub trait ModelObj{
         serde_json::to_string(&serde_json::Value::Array(objects)).unwrap_or_default()
     }
 
-    //A modifier par les champs définis de chaque objet en guise d'attribut, plus besoin de l'objet type JSON
-    //Utiliser les vecteurs d'attribut "name" de chaque objet au lieu de l'objet JsonObjects
+    /* A fonction to display a specific given object in fortigate API response
+     * It search the object by the given name from the user in the Vec that contain one JSON object by index
+     */
     fn read_obj(&self, obj_name: Vec<String>, objects: &JsonObjects){
         for elem in objects{
             let has_all_keys = obj_name
@@ -108,8 +109,9 @@ pub trait ModelObj{
         }
     }
 
-    //A modifier par les champs définis de chaque objet en guise d'attribut, plus besoin de l'objet type JSON
-    //Utiliser les vecteurs d'attribut "name" de chaque objet au lieu de l'objet JsonObjects
+    /* A fonction that return a bool (true or false) if the object returned by the forti api exist or not
+     * It search the object by the given name from the user in the Vec that contain one JSON object by index
+     */
     fn obj_exist(&self, obj_name: Vec<String>, objects: &JsonObjects) -> bool{
         let mut is_exist: bool = false;
         for elem in objects{
@@ -127,6 +129,11 @@ pub trait ModelObj{
         is_exist
     }
 
+    /*A Method used in the modelization object process. The method set_model_attribute use this method.
+     * set_model_attribute method give to read_fields a list of wanted fields depending of the firewall object type.
+     * The read_fields take these fields, extract the values of these fields in the JSON and return
+     * values in a Vec of Vec of type "Value"
+     */
     fn read_fields(&self, field_names: &[&str], objects: &JsonObjects) -> Vec<Vec<serde_json::Value>> {
         objects
             .iter()

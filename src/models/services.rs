@@ -8,10 +8,10 @@ pub struct ModelSvc{
     deserialzed_obj: JsonObjects,
     name: Vec<String>,
     uuid: Vec<String>,
-    category: Vec<String>,
-    protocol: Vec<String>,
-    tcp_port_range: Vec<String>,
-    udp_port_range: Vec<String>,
+    category: Vec<String>, //The category of the service after the modelization process
+    protocol: Vec<String>, //The protocol of  the service (IP/UDP/ICMP/...) after the modelization process
+    tcp_port_range: Vec<String>, //The tcp port (or the plage port) of the service after the modelization process
+    udp_port_range: Vec<String>, //The udp port (or the plage port) of the service after the modelization process
 }
 
 impl ModelObj for ModelSvc{

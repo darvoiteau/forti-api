@@ -6,24 +6,24 @@ pub type JsonObjects = Vec<JsonObject>;
 #[derive(Clone)]
 pub struct ModelPolicy{
     deserialzed_obj: JsonObjects,
-    id: Vec<u16>,
+    id: Vec<u16>, //The id of the FW Policy after modelization process
     name: Vec<String>,
     uuid: Vec<String>,
-    src_itf: Vec<String>,
-    dst_itf: Vec<String>,
-    action: Vec<String>,
-    src_addr: Vec<String>,
-    src_addr6: Vec<String>,
-    dst_addr: Vec<String>,
-    dst_addr6: Vec<String>,
-    dst_service: Vec<String>,
-    policy_expiry: Vec<String>,
-    policy_expiry_date_utc: Vec<String>,
-    auto_asic_offload: Vec<String>,
-    logtraffic: Vec<String>,
-    nat: Vec<String>,
-    tcp_mss_receiver: Vec<u16>,
-    tcp_mss_sender: Vec<u16>,
+    src_itf: Vec<String>, //The src itf of the FW Policy after modelization process
+    dst_itf: Vec<String>, //The dst itf of the FW Policy after modelization process
+    action: Vec<String>, //The policy action after modelization process
+    src_addr: Vec<String>, //The src addr of the FW Policy after modelization process
+    src_addr6: Vec<String>, //The src addr6 of the FW Policy after modelization process
+    dst_addr: Vec<String>, //The dst addr of the FW Policy after modelization process
+    dst_addr6: Vec<String>, //The dst addr6 of the FW Policy after modelization process
+    dst_service: Vec<String>, //The name of services in the FW Policy after modelization process
+    policy_expiry: Vec<String>, //Determine if the policy can expire after modelization process
+    policy_expiry_date_utc: Vec<String>, //Determine the expiration date of the policy
+    auto_asic_offload: Vec<String>, //Determine if the asic offload is enabled or not on the policy
+    logtraffic: Vec<String>, //Determine le logtraffic level after modelization process
+    nat: Vec<String>, //Determine if the policy nat or not
+    tcp_mss_receiver: Vec<u16>, //The mss receiver of the policy after modelization process
+    tcp_mss_sender: Vec<u16>, //The mss sender of the policy after modelization process
 
 }
 
@@ -42,6 +42,8 @@ impl ModelObj for ModelPolicy{
                 for elem in fields {
                     println!("Champ reçu : {:?}", elem[0]);
                     println!("Valeur convertie : {:?}", elem[0].as_str());
+
+                    //Push the data in the vector object attribute with a direct convertion in u16 and error handling
                     self.id.push(elem[0].as_u64().expect("invalid firewall policy id") as u16);
 
                     self.name.push(
