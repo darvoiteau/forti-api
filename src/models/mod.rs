@@ -17,6 +17,13 @@ pub mod policy;
 pub type JsonObject = Vec<(String, serde_json::Value)>;
 pub type JsonObjects = Vec<JsonObject>;
 
+pub enum FieldValue<'a> {
+    Simple(&'a Vec<String>),
+    Nested(&'a Vec<Vec<String>>),
+    Object(&'a Vec<String>, &'a str),
+    ObjectNested(&'a Vec<Vec<String>>, &'a str),
+}
+
 //The main trait
 pub trait ModelObj{
 
@@ -69,19 +76,33 @@ pub trait ModelObj{
         Ok(())
     }
 
+
+
     /*Serialize the received fields name and related values modified by the user to a Raw JSON
      * This Raw JSON will be ready to be send to the Fortigate API as the body of a POST request
      */
-    fn serialize(&self, field_names: &[&str], field_values: &[&Vec<String>]) -> String {
+    fn serialize(&self, field_names: &[&str], field_values: &[FieldValue]) -> String {
         let mut objects = Vec::new();
-        let object_count = field_values.first().map_or(0, |values| values.len());
+        let object_count = field_values.first().map_or(0, |value| match value {
+            FieldValue::Simple(v) => v.len(),
+            FieldValue::Nested(v) => v.len(),
+            FieldValue::Object(v, _) => v.len(),
+            FieldValue::ObjectNested(v, _) => v.len(),
+        });
 
         for i in 0..object_count {
             let mut object = serde_json::Map::new();
 
             for (field, values) in field_names.iter().zip(field_values.iter()) {
-                if let Some(value) = values.get(i) {
-                    object.insert(field.to_string(), serde_json::json!(value));
+                let value = match values {
+                    FieldValue::Simple(v) => v.get(i).map(|v| serde_json::json!(v)),
+                    FieldValue::Nested(v) => v.get(i).map(|v| serde_json::json!(v)),
+                    FieldValue::Object(v, key) => v.get(i).map(|item| serde_json::json!([{(*key): item}])),
+                    FieldValue::ObjectNested(v, key) => v.get(i).map(|items| serde_json::json!(items.iter().map(|item| serde_json::json!({(*key): item})).collect::<Vec<_>>())),
+                };
+
+                if let Some(value) = value {
+                    object.insert(field.to_string(), value);
                 }
             }
 

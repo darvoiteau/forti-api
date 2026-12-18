@@ -101,7 +101,7 @@ impl ModelSvc{
         self.tcp_port_range = tcp_port_range;
     }
 
-    pub fn set_udp_protocol(&mut self, udp_port_range: Vec<String>){
+    pub fn set_udp_port_range(&mut self, udp_port_range: Vec<String>){
         self.udp_port_range = udp_port_range;
     }
 

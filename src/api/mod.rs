@@ -111,7 +111,7 @@ pub trait ApiObj {
             */
             if self.get_api_obj_name() != "undefined" {
                 full_url += "/";
-                full_url += self.get_api_obj_type();
+                full_url += self.get_api_obj_name();
             }
 
             /* By default the vd attribute is init as "none", if the user do not modify the attribute its mean
@@ -129,7 +129,7 @@ pub trait ApiObj {
     }
 
     //This fonction is used to get firewall objects from the Fortigate Api
-    fn api_request(&mut self) -> Box<str>{
+    fn api_request(&mut self, forti_api_token: &String) -> Box<str>{
         //The Vec that will contain the response of the API
         let mut api_response = Vec::new();
 
@@ -140,7 +140,7 @@ pub trait ApiObj {
         api_request.url(self.get_full_url().as_str()).unwrap();
         println!("url {}", self.get_full_url());
 
-        let auth_param = "Authorization: Bearer ".to_owned() + config::get_token().as_str();
+        let auth_param = "Authorization: Bearer ".to_owned() + forti_api_token.as_str();
         //Create a list that will contain HTTP parameters
         let mut header = List::new();
 
@@ -174,7 +174,7 @@ pub trait ApiObj {
     }
 
     //This fonction is used to modify/create firewall objects with the Fortigate Api interactions
-    fn api_send(&mut self, data_serialized: String) -> Box<str>{
+    fn api_send(&mut self, data_serialized: String, forti_api_token: &String, http_method: &str) -> Box<str>{
         let mut api_response = Vec::new();
         let mut api_request = Easy::new();
 
@@ -184,17 +184,24 @@ pub trait ApiObj {
          */
         let mut data_serialized = data_serialized.as_bytes();
 
-        println!("passe par api send!");
+        println!("passe par api send! {}", self.get_full_url());
 
         api_request.url(self.get_full_url().as_str()).unwrap();
 
+        match http_method {
+                "POST" => api_request.post(true).unwrap(),
+                "PUT" => api_request.custom_request("PUT").unwrap(),
+                "DELETE" => api_request.custom_request("DELETE").unwrap(),
+                _ => panic!("HTTP method not supported"),
+            };
+
         //Enable the POST method for the Curl Object
-        api_request.post(true).unwrap();
+        //api_request.post(true).unwrap();
 
         //Give the body POST request size to the Curl object
         api_request.post_field_size(data_serialized.len() as u64).unwrap();
 
-        let auth_param = "Authorization: Bearer ".to_owned() + config::get_token().as_str();
+        let auth_param = "Authorization: Bearer ".to_owned() + forti_api_token.as_str();
         let mut header = List::new();
         header.append("Accept: application/json").unwrap();
         header.append("Content-Type: application/json").unwrap();
