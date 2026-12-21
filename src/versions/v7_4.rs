@@ -1,6 +1,7 @@
 use crate::versions::FortiOSVer;
 
-//The object of Fortigatefirmware 7.4.x. It return
+//The object of Fortigatefirmware 7.4.x. It return api endpoint of 7.4.X firmware version
+#[allow(non_camel_case_types)]
 pub struct v7_4_endpoint{}
 
 impl FortiOSVer for v7_4_endpoint{

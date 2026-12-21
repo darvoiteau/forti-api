@@ -9,14 +9,15 @@ pub struct ModelPolicy{
     id: Vec<u16>, //The id of the FW Policy after modelization process
     name: Vec<String>,
     uuid: Vec<String>,
-    src_itf: Vec<String>, //The src itf of the FW Policy after modelization process
-    dst_itf: Vec<String>, //The dst itf of the FW Policy after modelization process
+    src_itf: Vec<Vec<String>>, //The src itf of the FW Policy after modelization process
+    dst_itf: Vec<Vec<String>>, //The dst itf of the FW Policy after modelization process
     action: Vec<String>, //The policy action after modelization process
-    src_addr: Vec<String>, //The src addr of the FW Policy after modelization process
-    src_addr6: Vec<String>, //The src addr6 of the FW Policy after modelization process
-    dst_addr: Vec<String>, //The dst addr of the FW Policy after modelization process
-    dst_addr6: Vec<String>, //The dst addr6 of the FW Policy after modelization process
-    dst_service: Vec<String>, //The name of services in the FW Policy after modelization process
+    src_addr: Vec<Vec<String>>, //The src addr of the FW Policy after modelization process
+    src_addr6: Vec<Vec<String>>, //The src addr6 of the FW Policy after modelization process
+    dst_addr: Vec<Vec<String>>, //The dst addr of the FW Policy after modelization process
+    dst_addr6: Vec<Vec<String>>, //The dst addr6 of the FW Policy after modelization process
+    dst_service: Vec<Vec<String>>, //The name of services in the FW Policy after modelization process
+    schedule: Vec<String>,
     policy_expiry: Vec<String>, //Determine if the policy can expire after modelization process
     policy_expiry_date_utc: Vec<String>, //Determine the expiration date of the policy
     auto_asic_offload: Vec<String>, //Determine if the asic offload is enabled or not on the policy
@@ -37,7 +38,7 @@ impl ModelObj for ModelPolicy{
     }
 
     fn set_model_attribute(&mut self) {
-        let fields = &self.read_fields(&["policyid", "name", "uuid", "srcintf", "dstintf", "action", "srcaddr", "srcaddr6", "dstaddr", "dstaddr6", "service", "policy-expiry", "policy-expiry-date-utc", "auto-asic-offload", "logtraffic", "nat", "tcp-mss-receiver", "tcp-mss-sender"],&self.deserialzed_obj,);
+        let fields = &self.read_fields(&["policyid", "name", "uuid", "srcintf", "dstintf", "action", "srcaddr", "srcaddr6", "dstaddr", "dstaddr6", "service", "schedule", "policy-expiry", "policy-expiry-date-utc", "auto-asic-offload", "logtraffic", "nat", "tcp-mss-receiver", "tcp-mss-sender"],&self.deserialzed_obj,);
 
                 for elem in fields {
                     println!("Champ reçu : {:?}", elem[0]);
@@ -54,61 +55,122 @@ impl ModelObj for ModelPolicy{
                         elem[2].as_str().unwrap_or("").to_string()
                     );
 
-                    self.src_itf.push(
-                        elem[3].as_str().unwrap_or("").to_string()
-                    );
+                    let src_intf: Vec<String> = elem[3]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
 
-                    self.dst_itf.push(
-                        elem[4].as_str().unwrap_or("").to_string()
-                    );
+                    self.src_itf.push(src_intf);
+
+                    let dst_intf: Vec<String> = elem[4]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
+
+                    self.dst_itf.push(dst_intf);
 
                     self.action.push(
                         elem[5].as_str().unwrap_or("").to_string()
                     );
 
-                    self.src_addr.push(
-                        elem[6].as_str().unwrap_or("").to_string()
-                    );
+                    let src_addr: Vec<String> = elem[6]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
 
-                    self.src_addr6.push(
-                        elem[7].as_str().unwrap_or("").to_string()
-                    );
+                    self.src_addr.push(src_addr);
 
-                    self.dst_addr.push(
-                        elem[8].as_str().unwrap_or("").to_string()
-                    );
+                    let src_addr6: Vec<String> = elem[7]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
 
-                    self.dst_addr6.push(
-                        elem[9].as_str().unwrap_or("").to_string()
-                    );
+                    self.src_addr6.push(src_addr6);
 
-                    self.dst_service.push(
-                        elem[10].as_str().unwrap_or("").to_string()
-                    );
 
-                    self.policy_expiry.push(
+                    let dst_addr: Vec<String> = elem[8]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
+
+                    self.dst_addr.push(dst_addr);
+
+                    let dst_addr6: Vec<String> = elem[9]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("name")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
+
+                    self.dst_addr6.push(dst_addr6);
+
+                    let svc: Vec<String> = elem[10]
+                        .as_array()
+                        .map(|items| {
+                            items.iter()
+                                .filter_map(|item| item.get("service")?.as_str())
+                                .map(String::from)
+                                .collect()
+                        })
+                        .unwrap_or_default();
+
+                    self.dst_service.push(svc);
+
+                    self.schedule.push(
                         elem[11].as_str().unwrap_or("").to_string()
                     );
 
-                    self.policy_expiry_date_utc.push(
+                    self.policy_expiry.push(
                         elem[12].as_str().unwrap_or("").to_string()
                     );
 
-                    self.auto_asic_offload.push(
+                    self.policy_expiry_date_utc.push(
                         elem[13].as_str().unwrap_or("").to_string()
                     );
 
-                    self.logtraffic.push(
+                    self.auto_asic_offload.push(
                         elem[14].as_str().unwrap_or("").to_string()
                     );
 
-                    self.nat.push(
+                    self.logtraffic.push(
                         elem[15].as_str().unwrap_or("").to_string()
                     );
 
-                    self.tcp_mss_receiver.push(elem[16].as_u64().expect("tcp mss receiver value in the firewall policy") as u16);
+                    self.nat.push(
+                        elem[16].as_str().unwrap_or("").to_string()
+                    );
 
-                    self.tcp_mss_sender.push(elem[17].as_u64().expect("tcp mss sender value in the firewall policy") as u16);
+                    self.tcp_mss_receiver.push(elem[17].as_u64().expect("tcp mss receiver value in the firewall policy") as u16);
+
+                    self.tcp_mss_sender.push(elem[18].as_u64().expect("tcp mss sender value in the firewall policy") as u16);
 
                 }
 
@@ -129,11 +191,11 @@ impl ModelPolicy{
         &self.uuid
     }
 
-    pub fn get_src_itf(&self) -> &Vec<String>{
+    pub fn get_src_itf(&self) -> &Vec<Vec<String>>{
         &self.src_itf
     }
 
-    pub fn get_dst_itf(&self) -> &Vec<String>{
+    pub fn get_dst_itf(&self) -> &Vec<Vec<String>>{
         &self.dst_itf
     }
 
@@ -141,24 +203,28 @@ impl ModelPolicy{
         &self.action
     }
 
-    pub fn get_src_addr(&self) -> &Vec<String>{
+    pub fn get_src_addr(&self) -> &Vec<Vec<String>>{
         &self.src_addr
     }
 
-    pub fn get_src_addr6(&self) -> &Vec<String>{
+    pub fn get_src_addr6(&self) -> &Vec<Vec<String>>{
         &self.src_addr6
     }
 
-    pub fn get_dst_addr(&self) -> &Vec<String>{
+    pub fn get_dst_addr(&self) -> &Vec<Vec<String>>{
         &self.dst_addr
     }
 
-    pub fn get_dst_addr6(&self) -> &Vec<String>{
+    pub fn get_dst_addr6(&self) -> &Vec<Vec<String>>{
         &self.dst_addr6
     }
 
-    pub fn get_dst_svc(&self) -> &Vec<String>{
+    pub fn get_dst_svc(&self) -> &Vec<Vec<String>>{
         &self.dst_service
+    }
+
+    pub fn get_schedule(&self) -> &Vec<String>{
+        &self.schedule
     }
 
     pub fn get_policy_expiry(&self) -> &Vec<String>{
@@ -201,11 +267,11 @@ impl ModelPolicy{
         self.uuid = uuid;
     }
 
-    pub fn set_src_itf(&mut self, src_itf: Vec<String>){
+    pub fn set_src_itf(&mut self, src_itf: Vec<Vec<String>>){
         self.src_itf = src_itf;
     }
 
-    pub fn set_dst_itf(&mut self, dst_itf: Vec<String>){
+    pub fn set_dst_itf(&mut self, dst_itf: Vec<Vec<String>>){
         self.dst_itf = dst_itf;
     }
 
@@ -213,24 +279,28 @@ impl ModelPolicy{
         self.action = action;
     }
 
-    pub fn set_src_addr(&mut self, src_addr: Vec<String>){
+    pub fn set_src_addr(&mut self, src_addr: Vec<Vec<String>>){
         self.src_addr = src_addr;
     }
 
-    pub fn set_src_addr6(&mut self, src_addr6: Vec<String>){
+    pub fn set_src_addr6(&mut self, src_addr6: Vec<Vec<String>>){
         self.src_addr6 = src_addr6;
     }
 
-    pub fn set_dst_addr(&mut self, dst_addr: Vec<String>){
+    pub fn set_dst_addr(&mut self, dst_addr: Vec<Vec<String>>){
         self.dst_addr = dst_addr;
     }
 
-    pub fn set_dst_addr6(&mut self, dst_addr6: Vec<String>){
+    pub fn set_dst_addr6(&mut self, dst_addr6: Vec<Vec<String>>){
         self.dst_addr6 = dst_addr6;
     }
 
-    pub fn set_dst_service(&mut self, dst_service: Vec<String>){
+    pub fn set_dst_service(&mut self, dst_service: Vec<Vec<String>>){
         self.dst_service = dst_service;
+    }
+
+    pub fn set_schedule(&mut self, schedule: Vec<String>){
+        self.schedule = schedule;
     }
 
     pub fn set_policy_expiry(&mut self, policy_expiry: Vec<String>){
@@ -275,6 +345,7 @@ impl ModelPolicy{
          dst_addr: Vec::new(),
          dst_addr6: Vec::new(),
          dst_service: Vec::new(),
+         schedule: Vec::new(),
          policy_expiry: Vec::new(),
          policy_expiry_date_utc: Vec::new(),
          auto_asic_offload: Vec::new(),

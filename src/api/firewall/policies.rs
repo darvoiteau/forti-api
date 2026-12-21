@@ -1,5 +1,6 @@
 use crate::api::ApiObj;
 
+#[allow(dead_code)]
 pub struct Policy {
     version: String,
     token: String,

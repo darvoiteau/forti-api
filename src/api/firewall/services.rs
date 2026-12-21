@@ -1,5 +1,6 @@
 use crate::api::ApiObj;
 
+#[allow(dead_code)]
  pub struct Svc{
     version: String,
     token: String,
@@ -67,7 +68,7 @@ impl Svc{
 }
 
 
-
+#[allow(dead_code)]
 pub struct SvcGrp{
     version: String,
     token: String,

@@ -9,11 +9,11 @@ use crate::api;
 use crate::api::ApiObj;
 use crate::api::firewall::addresses::Addr;
 use crate::api::firewall::addresses::AddrGrp;
+use crate::api::firewall::policies::Policy;
 use crate::api::firewall::services::Svc;
 use crate::api::firewall::services::SvcGrp;
 use crate::config;
 use crate::error;
-use crate::error::vault_token_sanitize;
 use crate::models;
 use crate::models::ModelObj;
 use crate::models::address::ModelAddr;
@@ -21,6 +21,7 @@ use crate::models::address::ModelAddrGrp;
 use crate::models::policy::ModelPolicy;
 use crate::models::services::ModelSvc;
 use crate::models::services::ModelSvcGrp;
+//A custom enum
 use crate::models::FieldValue;
 
 //The object Client
@@ -205,6 +206,9 @@ impl Client{
                 ModelizedEndpoint::None => Ok(()),
             };
 
+            //call the function that handle the generic error type
+            error::handle_result_error_type(deserialize_response_status.map_err(anyhow::Error::from));
+
             //Depending of the modelized object in modelized_edp, we store the object in the right attribute
             match &self.modelized_edp {
                 ModelizedEndpoint::ModelAddr(modeladdr) => {
@@ -290,6 +294,9 @@ impl Client{
             ModelizedEndpoint::None => Ok(()),
         };
 
+        //call the function that handle the generic error type
+        error::handle_result_error_type(deserialize_response_status.map_err(anyhow::Error::from));
+
         match &self.modelized_edp {
             ModelizedEndpoint::ModelAddr(modeladdr) => {
                 self.addr = modeladdr.clone();
@@ -315,7 +322,7 @@ impl Client{
     /*Fonction that handle all steps for the user to format data, check consistance and contact the API
      * to modify/create firewall objects
      */
-    pub fn api_send(&mut self, field_names: &mut [&str], http_method: &str){
+    pub fn api_send(&mut self, field_names: &mut [&str], http_method: &str) -> String{
 
         //Will contain the raw body in JSON for the POST HTTP request
         let mut serialized_data = String::new();
@@ -325,20 +332,20 @@ impl Client{
             "addr" => {
                 //Because of "type" is a rust keyvowrd, we use kind instead. Before to send to api we use "type" word
                 if field_names[1] == "kind" {
-                    println!("passe là");
                     field_names[1] = "type";
-                    println!("passe là {}", field_names[1]);
                 }
 
                 //Forti adress object can be multiple types. Depending of the type we handle the serialisation with right fields name
                 if field_names[2] == "subnet"{
-                    println!("houla ici !!!!!!!!");
+                    //FieldValue is a custom enum see models/mod.rs to a better explanation in a comment to understand it
                     serialized_data = self.addr.serialize(field_names, &[FieldValue::Simple(&self.addr.get_name()), FieldValue::Simple(&self.addr.get_kind()), FieldValue::Simple(&self.addr.get_subnet())]);
                 }
 
                 //A remplir avec la même logique que le if ci-dessus et voir api-poc main.rs pour comprendre d'avantage
                 else if field_names[2] == "geography"{
-                    serialized_data = self.addr.serialize(field_names, &[FieldValue::Simple(&self.addr.get_name()), FieldValue::Simple(&self.addr.get_kind()), FieldValue::Simple(&self.addr.get_geography())]);
+                    eprintln!("Geography object are not currently supported for modification/creation by the forti-api");
+                    std::process::exit(1);
+                    //serialized_data = self.addr.serialize(field_names, &[FieldValue::Simple(&self.addr.get_name()), FieldValue::Simple(&self.addr.get_kind()), FieldValue::Simple(&self.addr.get_geography())]);
                 }
                 else if field_names[2] == "dynamic"{
                     eprintln!("Dynamic object are not currently supported for modification/creation by the forti-api");
@@ -351,43 +358,49 @@ impl Client{
                     serialized_data = self.addr.serialize(field_names, &[FieldValue::Simple(&self.addr.get_name()), FieldValue::Simple(&self.addr.get_kind()), FieldValue::Object(&self.addr.get_mac(), "macaddr")]);
                 }
 
+                else if field_names[2] == "ip6"{
+                    serialized_data = self.addr.serialize(field_names, &[FieldValue::Simple(&self.addr.get_name()), FieldValue::Simple(&self.addr.get_kind()), FieldValue::Simple(&self.addr.get_ip6())]);
+                }
+
 
                 //Create an ApiObj Addr to request the right url and api endpoint for firewall address object
                 let mut addr_api = Addr::new(self.version.clone(), self.fortigate_api_token.clone(), config::build_base_url(self.forti_name.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
 
                 //Build the full url
                 addr_api.build_full_url();
-                println!("api url: {}", addr_api.get_full_url());
-                println!("JSON envoyé : {}", serialized_data);
 
                 //Send the request to the API and get the response
                 let api_return = addr_api.api_send(serialized_data, &self.fortigate_api_token, http_method);
-                println!("retour api send {}", api_return);
+
+                //Return the result of the API in String with a directly conversion from Box<str> to String
+                String::from(api_return)
             }
             "addrGrp" => {
                 serialized_data = self.addrgrp.serialize(&field_names, &[FieldValue::Simple(&self.addrgrp.get_name()), FieldValue::ObjectNested(&self.addrgrp.get_member(), "name")]);
                 let mut addrgrp_api = AddrGrp::new(self.version.clone(), self.fortigate_api_token.clone(), config::build_base_url(self.forti_name.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
                 addrgrp_api.build_full_url();
-                println!("JSON envoyé : {}", serialized_data);
                 let api_return = addrgrp_api.api_send(serialized_data, &self.fortigate_api_token, http_method);
 
-                println!("retour api send {}", api_return);
+                //Return the result of the API in String with a directly conversion from Box<str> to String
+                String::from(api_return)
             }
             "svc" => {
                 serialized_data = self.svc.serialize(&field_names, &[FieldValue::Simple(&self.svc.get_name()), FieldValue::Simple(&self.svc.get_category()), FieldValue::Simple(&self.svc.get_svc_protocol()),FieldValue::Simple(&self.svc.get_tcp_port_range()), FieldValue::Simple(&self.svc.get_udp_port_range())]);
                 let mut svc_api = Svc::new(self.version.clone(), self.fortigate_api_token.clone(), config::build_base_url(self.forti_name.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
                 svc_api.build_full_url();
-                println!("JSON envoyé : {}", serialized_data);
                 let api_return = svc_api.api_send(serialized_data, &self.fortigate_api_token, http_method);
-                println!("retour api send {}", api_return);
+
+                //Return the result of the API in String with a directly conversion from Box<str> to String
+                String::from(api_return)
             }
             "svcGrp" => {
                 serialized_data = self.addrgrp.serialize(&field_names, &[FieldValue::Simple(&self.svcgrp.get_name()), FieldValue::ObjectNested(&self.svcgrp.get_member(), "name")]);
                 let mut svcgrp_api = SvcGrp::new(self.version.clone(), self.fortigate_api_token.clone(), config::build_base_url(self.forti_name.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
                 svcgrp_api.build_full_url();
-                println!("JSON envoyé : {}", serialized_data);
                 let api_return = svcgrp_api.api_send(serialized_data, &self.fortigate_api_token, http_method);
-                println!("retour api send {}", api_return);
+
+                //Return the result of the API in String with a directly conversion from Box<str> to String
+                String::from(api_return)
             }
             "policy" => {
                 let tcp_mss_receiver = self.policy.get_tcp_mss_receiver().iter().map(ToString::to_string).collect::<Vec<_>>().join(",");
@@ -396,12 +409,13 @@ impl Client{
                 let tcp_mss_sender = self.policy.get_tcp_mss_sender().iter().map(ToString::to_string).collect::<Vec<_>>().join(",");
                 let tcp_mss_sender_vec = vec![tcp_mss_sender];
 
-                serialized_data = self.policy.serialize(&field_names, &[FieldValue::Simple(&self.policy.get_name()), FieldValue::Simple(&self.policy.get_src_itf()), FieldValue::Simple(&self.policy.get_dst_itf()), FieldValue::Simple(&self.policy.get_action()), FieldValue::Simple(&self.policy.get_src_addr()), FieldValue::Simple(&self.policy.get_dst_addr()), FieldValue::Simple(&self.policy.get_dst_svc()), FieldValue::Simple(&self.policy.get_policy_expiry()), FieldValue::Simple(&self.policy.get_policy_expiry_date_utc()), FieldValue::Simple(&self.policy.get_auto_asic_offload()), FieldValue::Simple(&self.policy.get_logtraffic()), FieldValue::Simple(&self.policy.get_nat()), FieldValue::Simple(&tcp_mss_receiver_vec), FieldValue::Simple(&tcp_mss_sender_vec)]);
-                let mut svc_api = Svc::new(self.version.clone(), self.fortigate_api_token.clone(), config::build_base_url(self.forti_name.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
-                svc_api.build_full_url();
-                println!("JSON envoyé : {}", serialized_data);
-                let api_return = svc_api.api_send(serialized_data, &self.fortigate_api_token, http_method);
-                println!("retour api send {}", api_return);
+                serialized_data = self.policy.serialize(&field_names, &[FieldValue::Simple(&self.policy.get_name()), FieldValue::ObjectNested(&self.policy.get_src_itf(), "name"), FieldValue::ObjectNested(&self.policy.get_dst_itf(), "name"), FieldValue::Simple(&self.policy.get_action()), FieldValue::ObjectNested(&self.policy.get_src_addr(), "name"), FieldValue::ObjectNested(&self.policy.get_dst_addr(), "name"), FieldValue::ObjectNested(&self.policy.get_dst_svc(), "name"), FieldValue::Simple(&self.policy.get_schedule()), FieldValue::Simple(&self.policy.get_policy_expiry()), FieldValue::Simple(&self.policy.get_policy_expiry_date_utc()), FieldValue::Simple(&self.policy.get_auto_asic_offload()), FieldValue::Simple(&self.policy.get_logtraffic()), FieldValue::Simple(&self.policy.get_nat()), FieldValue::Simple(&tcp_mss_receiver_vec), FieldValue::Simple(&tcp_mss_sender_vec)]);
+                let mut policy_api = Policy::new(self.version.clone(), self.fortigate_api_token.clone(), config::build_base_url(self.forti_name.clone(), self.forti_port), self.is_ipv6, self.obj_name.clone(), self.vd.clone());
+                policy_api.build_full_url();
+                let api_return = policy_api.api_send(serialized_data, &self.fortigate_api_token, http_method);
+
+                //Return the result of the API in String with a directly conversion from Box<str> to String
+                String::from(api_return)
             }
             _ => {
                 eprintln!("Error during sending data to the API");

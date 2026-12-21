@@ -3,6 +3,7 @@
 use regex::Regex;
 use std::net::IpAddr;
 
+//Detect if the given object type to read/modify exist
 pub fn sanitize_obj_type(obj_type: &String){
 
     if obj_type != "addr" && obj_type != "addrGrp" && obj_type != "svc" && obj_type != "svcGrp" && obj_type != "policy" {
@@ -12,6 +13,7 @@ pub fn sanitize_obj_type(obj_type: &String){
     }
 }
 
+//Detect unwanted char in the specific object name we want to read/modify
 pub fn sanitize_obj_name(obj_name: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
 
@@ -21,9 +23,12 @@ pub fn sanitize_obj_name(obj_name: &String){
     }
 }
 
+//Detect unwanted char in the given version and fix the format if the user use a little bit different format in the version name
 pub fn sanitize_version(version: &String) -> String{
+
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
 
+    #[allow(unused_assignments)]
     let mut version_returned = version.clone();
 
     if unwaned_special_chars_re.is_match(version.as_str()) {
@@ -44,6 +49,7 @@ pub fn sanitize_version(version: &String) -> String{
     version_returned
 }
 
+//Detect unwanted char in the given VDom name
 pub fn vd_sanitize(vd: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
 
@@ -53,8 +59,9 @@ pub fn vd_sanitize(vd: &String){
     }
 }
 
+//Detect unwanted char in the name (or IP) used to contact the fortigate
 pub fn forti_name_sanitize(forti_name: &String){
-    let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
+    let unwaned_special_chars_re = Regex::new(r#"[=*?"',;!{}\[\]()'<>|]+"#).unwrap();
     let char_re = Regex::new(r#"[a-z]"#).unwrap();
 
     if unwaned_special_chars_re.is_match(forti_name.as_str()) {
@@ -74,9 +81,9 @@ pub fn forti_name_sanitize(forti_name: &String){
 
 }
 
+//Detect unwanted char in the vault addr
 pub fn vault_addr_sanitize(vault_addr: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=*?"',;!{}\[\]()'<>|]+"#).unwrap();
-    let char_re = Regex::new(r#"[a-z]"#).unwrap();
 
     if unwaned_special_chars_re.is_match(vault_addr.as_str()) {
         eprintln!("Error ! The given vault address '{}' contain invalid special character", vault_addr);
@@ -89,9 +96,9 @@ pub fn vault_addr_sanitize(vault_addr: &String){
     }
 }
 
+//Detect unwanted char in the name of the secret engine
 pub fn kv2_eng_name_sanitize(kv2_eng_name: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
-    let char_re = Regex::new(r#"[a-z]"#).unwrap();
 
     if unwaned_special_chars_re.is_match(kv2_eng_name.as_str()) {
         eprintln!("Error ! The given kv2 engine name '{}' contain invalid special character", kv2_eng_name);
@@ -100,9 +107,9 @@ pub fn kv2_eng_name_sanitize(kv2_eng_name: &String){
 
 }
 
+//Detect unwanted char in the name of the secret on Vault
 pub fn vault_secret_name_sanitize(vault_secret_name: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
-    let char_re = Regex::new(r#"[a-z]"#).unwrap();
 
     if unwaned_special_chars_re.is_match(vault_secret_name.as_str()) {
         eprintln!("Error ! The given vault secret name '{}' contain invalid special character", vault_secret_name);
@@ -110,9 +117,9 @@ pub fn vault_secret_name_sanitize(vault_secret_name: &String){
     }
 }
 
+//Detect unwanted char in the key of the secret on Vault
 pub fn vault_secret_key_sanitize(vault_secret_key: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
-    let char_re = Regex::new(r#"[a-z]"#).unwrap();
 
     if unwaned_special_chars_re.is_match(vault_secret_key.as_str()) {
         eprintln!("Error ! The given vault secret Key '{}' contain invalid special character", vault_secret_key);
@@ -120,9 +127,9 @@ pub fn vault_secret_key_sanitize(vault_secret_key: &String){
     }
 }
 
+//Detect unwanted char in the token used to connect to Hashicorp Vault
 pub fn vault_token_sanitize(vault_token: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
-    let char_re = Regex::new(r#"[a-z]"#).unwrap();
 
     if unwaned_special_chars_re.is_match(vault_token.as_str()) {
         eprintln!("Error ! The given vault token '{}' contain invalid special character", vault_token);
@@ -130,9 +137,9 @@ pub fn vault_token_sanitize(vault_token: &String){
     }
 }
 
+//Detect unwanted char in the token
 pub fn vault_forti_token_sanitize(forti_token_api: &String){
     let unwaned_special_chars_re = Regex::new(r#"[=:*?"',;!{}\[\]()'<>|]+"#).unwrap();
-    let char_re = Regex::new(r#"[a-z]"#).unwrap();
 
     if unwaned_special_chars_re.is_match(forti_token_api.as_str()) {
         eprintln!("Error ! The given vault token '{}' contain invalid special character", forti_token_api);
@@ -140,6 +147,7 @@ pub fn vault_forti_token_sanitize(forti_token_api: &String){
     }
 }
 
+//Detect if a token is not given by the user + Vault and if the token is given by Vault or by the user directly
 pub fn check_token(vault_addr: &String, fortigate_api_token: &String){
     if vault_addr == "undefined" && fortigate_api_token == "undefined"{
         eprintln!("Error ! You need to configure the forti-lib Client object with the fortigate api token or with Hashicorp Vault information to retrieve the fortigate api token");
@@ -151,6 +159,7 @@ pub fn check_token(vault_addr: &String, fortigate_api_token: &String){
     }
 }
 
+//Detect if no have missing parameters to contact Vault
 pub fn check_vault_settings(vault_addr: &String, vault_token: &String, vault_secret_key: &String, vault_secret_name: &String, kv2_eng_name: &String){
     if vault_addr != "undefined"{
         if vault_token.is_empty() || vault_secret_key.is_empty() || vault_secret_name.is_empty() || kv2_eng_name.is_empty() {
@@ -162,4 +171,13 @@ pub fn check_vault_settings(vault_addr: &String, vault_token: &String, vault_sec
     else{
 
     }
+}
+
+//A function that handle error if a variable of type Result<(), Error> contain an error
+pub fn handle_result_error_type(result_to_check: anyhow::Result<()>){
+    if let Err(err) = result_to_check {
+        eprintln!("Error encountered: {err}");
+        std::process::exit(1);
+    }
+
 }

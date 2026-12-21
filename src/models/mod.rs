@@ -6,7 +6,7 @@
  * and the lib do the rest for the user (data consistance verification, serialize to json before api call, ...)
  */
 
-use serde_json::{Value, Error};
+
 
 //Import module/crate of the lib itself
 pub mod address;
@@ -16,6 +16,34 @@ pub mod policy;
 //Specific data structure type to make more easier the json data manipulation
 pub type JsonObject = Vec<(String, serde_json::Value)>;
 pub type JsonObjects = Vec<JsonObject>;
+
+
+/*
+ * Represents the different data structures supported when serializing FortiGate objects.
+ *
+ * This enum allows the serialization function to handle multiple attribute formats
+ * without requiring a separate serialization method for each model field.
+ *
+ * Each variant represents a different JSON structure:
+ *
+ * - Simple: A Vec<String> containing one simple value per object.
+ *   Example: ["forti_api", "forti_api2"].
+ *
+ * - Nested: A Vec<Vec<String>> containing a list of simple values per object.
+ *   Example: [["port1", "port2"], ["port3"]].
+ *
+ * - Object: A Vec<String> where each value is wrapped inside a JSON object
+ *   using the provided field name.
+ *   Example: ["08:00:27:08:33:69"] with key "macaddr".
+ *
+ * - ObjectNested: A Vec<Vec<String>> where each value is wrapped inside a JSON
+ *   object using the provided field name.
+ *   Example: [["forti_api", "forti_api2"]] with key "name".
+ *
+ * The enum is used when calling the model's serialize() method.
+ * The field names and their corresponding FieldValue variants must be provided
+ * in the same order.
+ */
 
 pub enum FieldValue<'a> {
     Simple(&'a Vec<String>),
@@ -57,7 +85,7 @@ pub trait ModelObj{
 
             _ => vec![],
         };
-        println!("Nombre d'objets reçus : {}", objects.len());
+
         *self.set_desezialzed_obj() = objects
             .into_iter()
             .filter_map(|object| {
@@ -69,7 +97,7 @@ pub trait ModelObj{
             })
             .collect();
 
-            println!("Nombre d'objets désérialisés : {}", self.set_desezialzed_obj().len());
+
         //Call this method to fill attribute depending of the model (addr, service, policy, ...) after the deserialization
         self.set_model_attribute();
 

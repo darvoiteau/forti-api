@@ -2,6 +2,12 @@
 name = "forti-api"
 version = "0.1.0"
 edition = "2024"
+description = "A Rust library to interact with the FortiGate firewall objects REST API"
+license = "Apache-2.0"
+repository = "https://github.com/darvoiteau/forti-api"
+readme = "README.md"
+keywords = ["fortigate", "firewall", "network", "api", "rust", "security"]
+categories = ["network-programming", "api-bindings", "security"]
 
 [dependencies]
 curl = "0.4.51"
@@ -10,3 +16,4 @@ regex = "1.13.2"
 vaultrs = "0.8.0"
 serde = "1.0.230"
 tokio = { version = "1.54.2", features = ["rt-multi-thread"] }
+anyhow = "1"

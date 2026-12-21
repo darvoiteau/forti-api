@@ -7,7 +7,6 @@ use curl::easy::{Easy, List};
 use std::io::Read;
 
 //Import module/crate of the lib itself
-use crate::config;
 use crate::versions::{FortiOSVer, v7_4, v7_6};
 pub mod firewall;
 
@@ -102,7 +101,6 @@ pub trait ApiObj {
         }
         //Create a full_url var that stock the full api url
         let mut full_url = self.get_url().to_owned() + self.get_endpoint();
-        println!("avant formattage url full {}", self.get_endpoint());
 
             /* By default the api_obj_name is init as "undefined", if the user do not modify the attribute
             *its mean the user want to display all object of a same type.
@@ -138,7 +136,6 @@ pub trait ApiObj {
 
         //Set the Curl object url attribute with the ApiObj full_url attribute
         api_request.url(self.get_full_url().as_str()).unwrap();
-        println!("url {}", self.get_full_url());
 
         let auth_param = "Authorization: Bearer ".to_owned() + forti_api_token.as_str();
         //Create a list that will contain HTTP parameters

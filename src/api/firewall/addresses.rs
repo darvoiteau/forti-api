@@ -4,6 +4,7 @@ use crate::api::ApiObj;
 /*Attributes of Addr object, a derivation of APIObj Trait.
 *It cover needed configuration to read/create/modify fortigate addresses objects via API.
 */
+#[allow(dead_code)]
 pub struct Addr {
     version: String, //major firmware version to interact with the right api forti version
     token: String, //The token used fo the api authentification
@@ -78,6 +79,7 @@ impl Addr{
 /*Attributes of AddrGrp object, a derivation of APIObj Trait. It cover needed configuration to read/create/modify fortigate addresses objects via API.
 *It cover needed configuration to read/create/modify fortigate addresses group objects via API.
 */
+#[allow(dead_code)]
 pub struct AddrGrp{
     version: String,
     token: String,

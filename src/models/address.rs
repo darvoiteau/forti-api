@@ -21,6 +21,7 @@ pub struct ModelAddr{
     dynamic: Vec<String>, //dynamic value of the address objects if it is an dynamic type after the modelization process
     fqdn: Vec<String>, //the fqdn of the address objects if it is an fqdn type after the modelization process
     mac: Vec<String>, //the mac addr of the address objects if it is an mac type after the modelization process
+    ip6: Vec<String>, //the ipv6 addr subnet for ipv6 address object
 }
 
 //Methods herited of the main trait ModelObj
@@ -35,7 +36,7 @@ impl ModelObj for ModelAddr{
 
     fn set_model_attribute(&mut self) {
         //Define fields to take in the json fortigate api respnse in param of read_fields method
-        let fields = &self.read_fields(&["name", "uuid", "type", "subnet", "geography", "dynamic", "fqdn", "macaddr"],&self.deserialzed_obj,);
+        let fields = &self.read_fields(&["name", "uuid", "type", "subnet", "q_origin_key", "dynamic", "fqdn", "macaddr", "ip6"],&self.deserialzed_obj,);
 
                 //Push in the object attributes data extracted from the JSON depending of given fields
                 for elem in fields {
@@ -76,6 +77,10 @@ impl ModelObj for ModelAddr{
                             .and_then(|value| value.as_str())
                             .unwrap_or("");
                         self.mac.push(mac.to_string());
+                    }
+
+                    else if elem[2] == "ipprefix"{
+                        self.ip6.push(elem[8].as_str().unwrap_or("").to_string());
                     }
 
 
@@ -119,6 +124,10 @@ impl ModelAddr{
         &self.mac
     }
 
+    pub fn get_ip6(&self) -> &Vec<String>{
+        &self.ip6
+    }
+
     pub fn set_name(&mut self, name: Vec<String>){
         self.name = name;
     }
@@ -151,6 +160,10 @@ impl ModelAddr{
         self.mac = mac;
     }
 
+    pub fn set_ip6(&mut self, ip6: Vec<String>){
+        self.ip6 = ip6;
+    }
+
     //The constructor
     pub fn new() -> Self{
      Self {
@@ -163,6 +176,7 @@ impl ModelAddr{
          dynamic: Vec::new(),
          fqdn: Vec::new(),
          mac: Vec::new(),
+         ip6: Vec::new(),
      }
     }
 }

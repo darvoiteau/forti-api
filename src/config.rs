@@ -4,11 +4,11 @@
 
 use vaultrs::kv2;
 use vaultrs::client::{VaultClient, VaultClientSettingsBuilder};
-use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 
 pub fn build_base_url(forti_name: String, forti_port: u16) -> String{
+    #[allow(unused_assignments)]
     let mut base_url = String::new();
 
     if forti_port != 0 || forti_port != 443 {
