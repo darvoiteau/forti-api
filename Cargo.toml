@@ -6,7 +6,7 @@ description = "A Rust library to interact with the FortiGate firewall objects RE
 license = "Apache-2.0"
 repository = "https://github.com/darvoiteau/forti-api"
 readme = "README.md"
-keywords = ["fortigate", "firewall", "network", "api", "rust", "security"]
+keywords = ["fortigate", "firewall", "network", "api", "security"]
 categories = ["network-programming", "api-bindings", "security"]
 
 [dependencies]
